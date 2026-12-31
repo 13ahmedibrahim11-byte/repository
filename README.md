@@ -1,89 +1,87 @@
-# repository
-
 # router-guard
 
-Router protection utilities for controlling navigation in web applications.
+Small, framework-independent route protection utilities for JavaScript applications.
 
-git init -b main
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/<your-username>/my-repo.git
-git push -u origin main
-mkdir router-guard && cd router-guard
-git init -b main
+`router-guard` evaluates whether navigation to a target path is allowed and returns a redirect instruction when authentication is required.
 
-# Create on GitHub and push (requires gh auth login)
-gh repo create router-guard --public --source=. --remote=origin --push
-router-guard/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── src/
-│   ├── index.ts
-│   └── guard.ts
-├── test/
-│   └── guard.test.ts
-├── .gitignore
-├── LICENSE
-├── package.json
-└── README.md
-# router-guard
-
-Route protection and navigation guard utilities for web applications.
-
-## Quick Start
+## Installation
 
 ```bash
 npm install router-guard
-import { createGuard } from "./src/guard";
+```
+
+## Usage
+
+```ts
+import { createGuard } from "router-guard";
 
 const guard = createGuard({
   isAuthenticated: () => Boolean(localStorage.getItem("token")),
   redirectTo: "/login",
 });
-**`.gitignore`**
-```gitignore
-node_modules/
-dist/
-coverage/
-.env
-.env.*
-*.logexport interface GuardOptions {
+
+const result = await guard("/dashboard");
+
+if (!result.allowed) {
+  window.location.assign(result.redirectTo!);
+}
+```
+
+The `isAuthenticated` function may be synchronous or return a promise.
+
+## API
+
+### `createGuard(options)`
+
+Creates an asynchronous route guard.
+
+```ts
+interface GuardOptions {
   isAuthenticated: () => boolean | Promise<boolean>;
   redirectTo: string;
 }
+```
 
-export interface GuardResult {
+- `isAuthenticated` determines whether the user may continue.
+- `redirectTo` is returned when authentication fails.
+
+### `GuardResult`
+
+```ts
+interface GuardResult {
   allowed: boolean;
   redirectTo?: string;
 }
+```
 
-export function createGuard(options: GuardOptions) {
-  return async function canActivate(targetPath: string): Promise<GuardResult> {
-    if (targetPath === options.redirectTo) {
-      return { allowed: true };
-    }
+When navigation is allowed, `allowed` is `true` and `redirectTo` is omitted. When authentication fails, `allowed` is `false` and `redirectTo` contains the configured login path.
 
-    const ok = await options.isAuthenticated();
-    return ok ? { allowed: true } : { allowed: false, redirectTo: options.redirectTo };
-  };
+The configured login path is always allowed, preventing redirect loops.
+
+## Framework integration
+
+The guard is framework-independent and can be used with a router by adapting its result to the router's navigation API.
+
+```ts
+const result = await guard(targetPath);
+
+if (!result.allowed) {
+  navigate(result.redirectTo!);
 }
-export * from "./guard";
-name: CI
+```
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+## Development
 
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test --if-present
+```bash
+npm install
+npm test
+npm run build
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Please include a focused test for behavior changes.
+
+## License
+
+MIT
