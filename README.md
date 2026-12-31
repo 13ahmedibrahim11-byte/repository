@@ -1,9 +1,8 @@
 # repository
 
-curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  https://api.github.com/user/repos \
-  -d '{"name":"my-repo","private":false}'
+# router-guard
+
+Router protection utilities for controlling navigation in web applications.
 
 git init -b main
 git add .
